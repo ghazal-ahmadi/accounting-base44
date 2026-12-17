@@ -1,0 +1,34 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Development seed: creates one demo business with an owner account so the
+ * application can be explored immediately. Idempotent — skips when the email
+ * already exists.
+ */
+declare(strict_types=1);
+
+use App\Core\Database;
+use App\Repositories\TenantRepository;
+use App\Repositories\UserRepository;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$email = getenv('SEED_EMAIL') ?: 'demo@example.com';
+$password = getenv('SEED_PASSWORD') ?: 'Demo@12345';
+
+$users = new UserRepository();
+
+if ($users->findByEmail($email) !== null) {
+    echo "seed skipped: {$email} already exists\n";
+    exit(0);
+}
+
+$tenants = new TenantRepository();
+
+Database::transaction(function () use ($users, $tenants, $email, $password): void {
+    $tenantId = $tenants->create('کسب‌وکار نمونه', 'TOMAN', 'Asia/Tehran');
+    $users->create($tenantId, 'مدیر نمونه', $email, password_hash($password, PASSWORD_ARGON2ID), 'owner');
+});
+
+echo "seeded demo business with owner {$email}\n";

@@ -1,0 +1,55 @@
+#!/usr/bin/env php
+<?php
+
+/**
+ * Applies pending SQL migrations in filename order and records each one in the
+ * `migrations` table. Safe to run repeatedly.
+ */
+declare(strict_types=1);
+
+use App\Core\Database;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+$pdo = Database::pdo();
+
+$pdo->exec(
+    'CREATE TABLE IF NOT EXISTS migrations (
+        id INT UNSIGNED NOT NULL AUTO_INCREMENT,
+        migration VARCHAR(190) NOT NULL,
+        batch INT UNSIGNED NOT NULL,
+        applied_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+        PRIMARY KEY (id),
+        UNIQUE KEY uniq_migrations_name (migration)
+    ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci'
+);
+
+$applied = $pdo->query('SELECT migration FROM migrations')->fetchAll(PDO::FETCH_COLUMN);
+$files = glob(dirname(__DIR__) . '/database/migrations/*.sql') ?: [];
+sort($files);
+
+$batch = ((int) $pdo->query('SELECT COALESCE(MAX(batch), 0) FROM migrations')->fetchColumn()) + 1;
+$count = 0;
+
+foreach ($files as $file) {
+    $name = basename($file);
+
+    if (in_array($name, $applied, true)) {
+        continue;
+    }
+
+    $sql = (string) file_get_contents($file);
+    $statements = array_filter(array_map('trim', preg_split('/;\s*[\r\n]+/', $sql) ?: []));
+
+    foreach ($statements as $statement) {
+        $pdo->exec($statement);
+    }
+
+    $insert = $pdo->prepare('INSERT INTO migrations (migration, batch) VALUES (?, ?)');
+    $insert->execute([$name, $batch]);
+
+    echo "applied: {$name}\n";
+    $count++;
+}
+
+echo $count === 0 ? "nothing to migrate\n" : "done: {$count} migration(s)\n";
