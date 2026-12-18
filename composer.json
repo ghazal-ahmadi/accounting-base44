@@ -1,0 +1,28 @@
+{
+    "name": "base44/persian-accounting",
+    "description": "Professional Persian accounting and inventory management SaaS",
+    "type": "project",
+    "license": "proprietary",
+    "require": {
+        "php": ">=8.2",
+        "ext-json": "*",
+        "ext-mbstring": "*",
+        "ext-pdo": "*",
+        "ext-pdo_mysql": "*"
+    },
+    "autoload": {
+        "psr-4": {
+            "App\\": "app/"
+        },
+        "files": [
+            "app/Support/helpers.php"
+        ]
+    },
+    "config": {
+        "sort-packages": true
+    },
+    "scripts": {
+        "migrate": "@php bin/migrate",
+        "seed": "@php bin/seed"
+    }
+}

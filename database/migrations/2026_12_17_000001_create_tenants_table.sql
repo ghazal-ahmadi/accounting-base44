@@ -1,0 +1,12 @@
+-- Tenants: one isolated workspace per business.
+CREATE TABLE IF NOT EXISTS tenants (
+    id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT,
+    name VARCHAR(190) NOT NULL,
+    slug VARCHAR(64) NOT NULL,
+    currency_code VARCHAR(8) NOT NULL DEFAULT 'TOMAN',
+    timezone VARCHAR(64) NOT NULL DEFAULT 'Asia/Tehran',
+    created_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    updated_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    PRIMARY KEY (id),
+    UNIQUE KEY uniq_tenants_slug (slug)
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
