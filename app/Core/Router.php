@@ -38,6 +38,22 @@ final class Router
     /**
      * @param list<object> $middleware
      */
+    public function put(string $path, callable $handler, array $middleware = []): void
+    {
+        $this->add('PUT', $path, $handler, $middleware);
+    }
+
+    /**
+     * @param list<object> $middleware
+     */
+    public function delete(string $path, callable $handler, array $middleware = []): void
+    {
+        $this->add('DELETE', $path, $handler, $middleware);
+    }
+
+    /**
+     * @param list<object> $middleware
+     */
     private function add(string $method, string $path, callable $handler, array $middleware): void
     {
         $normalized = $path === '/' ? '/' : rtrim($path, '/');

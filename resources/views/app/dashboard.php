@@ -1,131 +1,333 @@
 <?php
 
 /**
- * Application shell: sidebar, topbar and dashboard content.
+ * Financial dashboard: real aggregates from the tenant's own documents.
  *
  * @var array<string, mixed> $user
- * @var int|null $usersCount
+ * @var array<string, mixed> $cards
+ * @var array<string, mixed> $charts
+ * @var list<array<string, mixed>> $recent_sales
+ * @var list<array<string, mixed>> $recent_purchases
+ * @var list<array<string, mixed>> $top_products
+ * @var list<array<string, mixed>> $low_stock_items
+ * @var list<array<string, mixed>> $receivable_items
+ * @var list<array<string, mixed>> $activities
+ * @var list<array<string, mixed>> $notifications
+ * @var string $period
  */
 
-$roleLabels = [
-    'owner' => 'مالک کسب‌وکار',
-    'admin' => 'مدیر',
-    'accountant' => 'حسابدار',
-    'viewer' => 'مشاهده‌گر',
+$shortcuts = [
+    ['label' => 'فروش جدید', 'url' => '/app/sales/new', 'icon' => 'receipt'],
+    ['label' => 'خرید جدید', 'url' => '/app/purchases/new', 'icon' => 'cart'],
+    ['label' => 'کالای جدید', 'url' => '/app/products?new=1', 'icon' => 'package'],
+    ['label' => 'مشتری جدید', 'url' => '/app/customers?new=1', 'icon' => 'users'],
+    ['label' => 'تأمین‌کننده جدید', 'url' => '/app/suppliers?new=1', 'icon' => 'truck'],
+    ['label' => 'هزینه جدید', 'url' => '/app/expenses?new=1', 'icon' => 'money'],
+    ['label' => 'دریافت وجه', 'url' => '/app/sales?payment_status=unpaid', 'icon' => 'wallet'],
+    ['label' => 'گزارش‌ها', 'url' => '/app/reports', 'icon' => 'chart'],
 ];
 
-$roleLabel = $roleLabels[$user['role']] ?? (string) $user['role'];
-$currencyLabel = $user['currency_code'] === 'TOMAN' ? 'تومان' : (string) $user['currency_code'];
-
 ?>
-<div class="app-shell">
-    <aside class="app-sidebar">
-        <div class="sidebar-brand">
-            <span class="brand-mark" aria-hidden="true">ح</span>
-            <div class="sidebar-brand-text">
-                <strong title="<?= e($user['tenant_name']) ?>"><?= e($user['tenant_name']) ?></strong>
-                <span>سامانه حسابداری</span>
-            </div>
-        </div>
-
-        <nav class="sidebar-nav" aria-label="منوی اصلی">
-            <a href="/app" class="nav-item active" aria-current="page">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-                     stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                    <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
-                    <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
-                    <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
-                    <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
-                </svg>
-                داشبورد
-            </a>
-        </nav>
-
-        <div class="sidebar-footer">
-            <div class="user-chip">
-                <span class="user-avatar" aria-hidden="true"><?= e(mb_substr((string) $user['name'], 0, 1)) ?></span>
-                <div>
-                    <strong><?= e($user['name']) ?></strong>
-                    <span><?= e($roleLabel) ?></span>
-                </div>
-            </div>
-            <button type="button" class="btn btn-outline-light btn-sm w-100" data-action="logout">خروج از حساب</button>
-            <p class="logout-error text-warning small mb-0 d-none" data-logout-error role="alert"></p>
-        </div>
-    </aside>
-
-    <div class="app-main">
-        <header class="app-topbar">
-            <div>
-                <h1 class="h5 mb-1">داشبورد</h1>
-                <p class="text-secondary small mb-0">نمای کلی کسب‌وکار شما</p>
-            </div>
-
-            <div class="theme-toggle" role="group" aria-label="انتخاب پوسته">
-                <button type="button" data-theme-choice="light">روشن</button>
-                <button type="button" data-theme-choice="dark">تاریک</button>
-                <button type="button" data-theme-choice="system">سیستم</button>
-            </div>
-        </header>
-
-        <main class="app-content">
-            <section class="card welcome-card">
-                <div class="card-body">
-                    <h2 class="h4 mb-1">خوش آمدید، <?= e($user['name']) ?></h2>
-                    <p class="text-secondary mb-0">
-                        پایه سامانه برای «<?= e($user['tenant_name']) ?>» آماده است.
-                    </p>
-                </div>
-            </section>
-
-            <div class="row g-3">
-                <div class="col-12 col-md-6 col-xl-4">
-                    <div class="card stat-card h-100">
-                        <div class="card-body">
-                            <span class="stat-label">نقش شما</span>
-                            <strong class="stat-value"><?= e($roleLabel) ?></strong>
-                        </div>
-                    </div>
-                </div>
-
-                <div class="col-12 col-md-6 col-xl-4">
-                    <div class="card stat-card h-100">
-                        <div class="card-body">
-                            <span class="stat-label">واحد پول</span>
-                            <strong class="stat-value"><?= e($currencyLabel) ?></strong>
-                        </div>
-                    </div>
-                </div>
-
-                <?php if ($usersCount !== null): ?>
-                    <div class="col-12 col-md-6 col-xl-4">
-                        <div class="card stat-card h-100">
-                            <div class="card-body">
-                                <span class="stat-label">کاربران فعال کسب‌وکار</span>
-                                <strong class="stat-value"><?= e(fa_number($usersCount)) ?></strong>
-                            </div>
-                        </div>
-                    </div>
-                <?php endif; ?>
-            </div>
-
-            <section class="card">
-                <div class="card-body">
-                    <h3 class="h6 mb-3">آنچه در این مرحله آماده شده است</h3>
-                    <ul class="foundation-list">
-                        <li>احراز هویت با Argon2id، نشست امن و محدودسازی تلاش‌های ورود</li>
-                        <li>ثبت‌نام کسب‌وکار و جداسازی داده بر پایه شناسه کسب‌وکار</li>
-                        <li>ساختار MVC، مسیریابی و پاسخ‌های استاندارد JSON</li>
-                        <li>مهاجرت‌های پایگاه داده و داده‌های اولیه</li>
-                        <li>رابط راست‌به‌چپ با پوسته روشن، تاریک و سیستم</li>
-                    </ul>
-                    <p class="text-secondary small mb-0">
-                        ماژول‌های بعدی: کالا و انبار، فروش و خرید، دفتر روزنامه و گزارش‌ها.
-                    </p>
-                </div>
-            </section>
-        </main>
+<div class="page-head">
+    <div>
+        <h2>خوش آمدید، <?= e($user['name']) ?></h2>
+        <p>نمای مالی کسب‌وکار شما — <?= e($period) ?></p>
+    </div>
+    <div class="page-actions">
+        <a href="/app/sales/new" class="btn btn-primary btn-sm"><?= icon('plus', 16) ?> فروش جدید</a>
+        <a href="/app/purchases/new" class="btn btn-outline-secondary btn-sm"><?= icon('cart', 16) ?> خرید جدید</a>
     </div>
 </div>
 
-<script src="/assets/js/shell.js" defer></script>
+<section class="stat-grid">
+    <div class="stat-card">
+        <div class="stat-head"><span>فروش امروز</span><span class="stat-icon"><?= icon('trend', 16) ?></span></div>
+        <strong class="stat-value"><?= e($cards['today_sales']) ?></strong>
+        <span class="stat-hint"><?= e(fa_number($cards['today_invoices'])) ?> فاکتور</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>فروش <?= e($period) ?></span><span class="stat-icon"><?= icon('receipt', 16) ?></span></div>
+        <strong class="stat-value"><?= e($cards['month_sales']) ?></strong>
+        <span class="stat-hint"><?= e(fa_number($cards['month_invoices'])) ?> فاکتور</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>سود ناخالص امروز</span></div>
+        <strong class="stat-value tone-positive"><?= e($cards['today_profit']) ?></strong>
+        <span class="stat-hint">فروش منهای بهای تمام‌شده</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>سود خالص امروز</span></div>
+        <strong class="stat-value tone-positive"><?= e($cards['today_net']) ?></strong>
+        <span class="stat-hint">پس از کسر هزینه‌ها</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>سود ناخالص <?= e($period) ?></span></div>
+        <strong class="stat-value"><?= e($cards['month_profit']) ?></strong>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>سود خالص <?= e($period) ?></span></div>
+        <strong class="stat-value"><?= e($cards['month_net']) ?></strong>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>خرید امروز</span></div>
+        <strong class="stat-value"><?= e($cards['today_purchases']) ?></strong>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>خرید <?= e($period) ?></span></div>
+        <strong class="stat-value"><?= e($cards['month_purchases']) ?></strong>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>هزینه امروز</span></div>
+        <strong class="stat-value tone-warning"><?= e($cards['today_expenses']) ?></strong>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>هزینه <?= e($period) ?></span></div>
+        <strong class="stat-value tone-warning"><?= e($cards['month_expenses']) ?></strong>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>موجودی نقدی</span></div>
+        <strong class="stat-value"><?= e($cards['cash']) ?></strong>
+        <span class="stat-hint">صندوق و حساب‌های بانکی</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>ارزش موجودی انبار</span></div>
+        <strong class="stat-value"><?= e($cards['valuation']) ?></strong>
+        <span class="stat-hint"><?= e(fa_number($cards['products'])) ?> کالا</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>مطالبات از مشتریان</span></div>
+        <strong class="stat-value"><?= e($cards['receivables']) ?></strong>
+        <span class="stat-hint"><?= e(fa_number($cards['receivables_count'])) ?> مشتری بدهکار</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>بدهی به تأمین‌کنندگان</span></div>
+        <strong class="stat-value"><?= e($cards['payables']) ?></strong>
+        <span class="stat-hint"><?= e(fa_number($cards['payables_count'])) ?> تأمین‌کننده</span>
+    </div>
+    <div class="stat-card">
+        <div class="stat-head"><span>کالاهای کم‌موجود</span></div>
+        <strong class="stat-value tone-warning"><?= e(fa_number($cards['low_stock'])) ?></strong>
+        <span class="stat-hint">نیازمند تأمین مجدد</span>
+    </div>
+</section>
+
+<section class="section-card">
+    <header>
+        <h3>دسترسی سریع</h3>
+    </header>
+    <div class="section-body">
+        <div class="shortcut-grid">
+            <?php foreach ($shortcuts as $shortcut): ?>
+                <a class="shortcut" href="<?= e($shortcut['url']) ?>">
+                    <?= icon($shortcut['icon'], 20) ?>
+                    <span><?= e($shortcut['label']) ?></span>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </div>
+</section>
+
+<div class="grid-2">
+    <section class="section-card">
+        <header>
+            <h3>روند فروش ۳۰ روز اخیر</h3>
+            <span class="badge-soft"><?= e($period) ?></span>
+        </header>
+        <div class="section-body">
+            <div class="chart-box" id="chart-daily"></div>
+            <div class="chart-legend">
+                <span data-series="sales">فروش</span>
+                <span data-series="profit">سود</span>
+            </div>
+        </div>
+    </section>
+
+    <section class="section-card">
+        <header>
+            <h3>مقایسه فروش و هزینه (۶ ماه)</h3>
+        </header>
+        <div class="section-body">
+            <div class="chart-box" id="chart-monthly"></div>
+            <div class="chart-legend">
+                <span data-series="sales">فروش</span>
+                <span data-series="expenses">هزینه</span>
+            </div>
+        </div>
+    </section>
+</div>
+
+<div class="grid-2">
+    <section class="section-card">
+        <header>
+            <h3>آخرین فاکتورهای فروش</h3>
+            <a href="/app/sales">همه فاکتورها</a>
+        </header>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>شماره</th>
+                    <th>تاریخ</th>
+                    <th>مشتری</th>
+                    <th>مبلغ</th>
+                    <th>وضعیت</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php if ($recent_sales === []): ?>
+                    <tr><td colspan="5"><div class="table-empty"><strong>هنوز فروشی ثبت نشده است</strong>اولین فاکتور فروش را ثبت کنید.</div></td></tr>
+                <?php endif; ?>
+                <?php foreach ($recent_sales as $sale): ?>
+                    <tr>
+                        <td><a href="/app/sales/<?= (int) $sale['id'] ?>"><?= e($sale['number']) ?></a></td>
+                        <td class="num"><?= e(jdate($sale['invoice_date'])) ?></td>
+                        <td><?= e($sale['customer_name'] ?: 'مشتری متفرقه') ?></td>
+                        <td class="num"><?= e(fa_money($sale['total'])) ?></td>
+                        <td>
+                            <?php
+                            $saleTone = match ($sale['status']) {
+                                'finalized' => 'success',
+                                'cancelled' => 'danger',
+                                default => 'warning',
+                            };
+                            $saleLabel = match ($sale['status']) {
+                                'finalized' => 'نهایی',
+                                'cancelled' => 'لغو شده',
+                                default => 'پیش‌نویس',
+                            };
+                            ?>
+                            <span class="badge-soft is-<?= $saleTone ?>"><?= e($saleLabel) ?></span>
+                        </td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
+
+    <section class="section-card">
+        <header>
+            <h3>آخرین فاکتورهای خرید</h3>
+            <a href="/app/purchases">همه خریدها</a>
+        </header>
+        <div class="table-wrap">
+            <table class="data-table">
+                <thead>
+                <tr>
+                    <th>شماره</th>
+                    <th>تاریخ</th>
+                    <th>تأمین‌کننده</th>
+                    <th>مبلغ</th>
+                </tr>
+                </thead>
+                <tbody>
+                <?php if ($recent_purchases === []): ?>
+                    <tr><td colspan="4"><div class="table-empty"><strong>هنوز خریدی ثبت نشده است</strong>اولین فاکتور خرید را ثبت کنید.</div></td></tr>
+                <?php endif; ?>
+                <?php foreach ($recent_purchases as $purchase): ?>
+                    <tr>
+                        <td><a href="/app/purchases/<?= (int) $purchase['id'] ?>"><?= e($purchase['number']) ?></a></td>
+                        <td class="num"><?= e(jdate($purchase['invoice_date'])) ?></td>
+                        <td><?= e($purchase['supplier_name'] ?: 'تأمین‌کننده متفرقه') ?></td>
+                        <td class="num"><?= e(fa_money($purchase['total'])) ?></td>
+                    </tr>
+                <?php endforeach; ?>
+                </tbody>
+            </table>
+        </div>
+    </section>
+</div>
+
+<div class="grid-3">
+    <section class="section-card">
+        <header><h3>پرفروش‌ترین کالاها</h3></header>
+        <div class="section-body">
+            <?php if ($top_products === []): ?>
+                <p class="text-secondary small mb-0">در این بازه فروشی ثبت نشده است.</p>
+            <?php endif; ?>
+            <?php foreach ($top_products as $product): ?>
+                <div class="report-row">
+                    <span><?= e($product['name']) ?></span>
+                    <strong class="num"><?= e(fa_money($product['revenue'])) ?></strong>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
+    <section class="section-card">
+        <header>
+            <h3>کالاهای کم‌موجود</h3>
+            <a href="/app/products?low=1">مدیریت</a>
+        </header>
+        <div class="section-body">
+            <?php if ($low_stock_items === []): ?>
+                <p class="text-secondary small mb-0">موجودی همه کالاها بالای حد هشدار است.</p>
+            <?php endif; ?>
+            <?php foreach ($low_stock_items as $item): ?>
+                <div class="report-row">
+                    <span><?= e($item['name']) ?></span>
+                    <span class="badge-soft is-warning"><?= e(fa_qty($item['stock'])) ?> <?= e($item['unit']) ?></span>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
+    <section class="section-card">
+        <header><h3>بیشترین مانده مطالبات</h3></header>
+        <div class="section-body">
+            <?php if ($receivable_items === []): ?>
+                <p class="text-secondary small mb-0">همه مشتریان تسویه هستند.</p>
+            <?php endif; ?>
+            <?php foreach ($receivable_items as $item): ?>
+                <div class="report-row">
+                    <span><?= e($item['display_name']) ?></span>
+                    <strong class="num tone-warning"><?= e(fa_money($item['balance'])) ?></strong>
+                </div>
+            <?php endforeach; ?>
+        </div>
+    </section>
+</div>
+
+<div class="grid-2" id="notifications">
+    <section class="section-card">
+        <header><h3>هشدارها و اعلان‌ها</h3></header>
+        <div class="section-body d-flex flex-column gap-2">
+            <?php foreach ($notifications as $notice): ?>
+                <a class="notice is-<?= e($notice['tone']) ?> text-decoration-none" href="<?= e($notice['url']) ?>">
+                    <span><?= icon($notice['tone'] === 'success' ? 'check' : 'alert', 18) ?></span>
+                    <span>
+                        <strong class="d-block"><?= e($notice['title']) ?></strong>
+                        <?= e($notice['text']) ?>
+                    </span>
+                </a>
+            <?php endforeach; ?>
+        </div>
+    </section>
+
+    <section class="section-card">
+        <header>
+            <h3>فعالیت‌های اخیر</h3>
+            <a href="/app/settings#activity">گزارش کامل</a>
+        </header>
+        <div class="section-body">
+            <?php if ($activities === []): ?>
+                <p class="text-secondary small mb-0">فعالیتی ثبت نشده است.</p>
+            <?php endif; ?>
+            <div class="timeline">
+                <?php foreach ($activities as $activity): ?>
+                    <div class="timeline-item">
+                        <span class="dot" aria-hidden="true"></span>
+                        <div>
+                            <strong><?= e($activity['description']) ?></strong>
+                            <span><?= e($activity['user_name'] ?? 'سیستم') ?> · <?= e(jdate($activity['created_at'])) ?></span>
+                        </div>
+                    </div>
+                <?php endforeach; ?>
+            </div>
+        </div>
+    </section>
+</div>
+
+<script type="application/json" id="dashboard-charts">
+    <?= json_encode($charts, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES) ?>
+</script>

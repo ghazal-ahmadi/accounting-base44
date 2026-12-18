@@ -23,6 +23,7 @@ final class Config
         'DB_PASSWORD' => '',
         'LOGIN_MAX_ATTEMPTS' => '5',
         'LOGIN_LOCKOUT_MINUTES' => '15',
+        'APP_REGISTRATION_ENABLED' => 'false',
     ];
 
     public static function get(string $key, ?string $default = null): string

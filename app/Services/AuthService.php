@@ -21,8 +21,18 @@ final class AuthService
     public function __construct(
         private readonly UserRepository $users,
         private readonly TenantRepository $tenants,
-        private readonly LoginAttemptRepository $attempts
+        private readonly LoginAttemptRepository $attempts,
+        private readonly WorkspaceSetupService $setup
     ) {
+    }
+
+    /**
+     * Public registration is closed by default; the very first account of an
+     * empty installation is always allowed so the system can be set up.
+     */
+    public function registrationOpen(): bool
+    {
+        return $this->tenants->countAll() === 0 || Config::bool('APP_REGISTRATION_ENABLED');
     }
 
     /**
@@ -72,6 +82,10 @@ final class AuthService
      */
     public function register(string $businessName, string $name, string $email, string $password): array
     {
+        if (!$this->registrationOpen()) {
+            throw new HttpException(403, 'ثبت‌نام عمومی غیرفعال است. برای ایجاد حساب با مدیر سامانه تماس بگیرید.');
+        }
+
         $email = mb_strtolower($email);
 
         if ($this->users->findByEmail($email) !== null) {
@@ -84,6 +98,7 @@ final class AuthService
 
         $userId = Database::transaction(function () use ($businessName, $name, $email, $passwordHash): int {
             $tenantId = $this->tenants->create($businessName, 'TOMAN', Config::get('APP_TIMEZONE'));
+            $this->setup->initialize($tenantId);
 
             return $this->users->create($tenantId, $name, $email, $passwordHash, 'owner');
         });

@@ -58,6 +58,12 @@
         },
         post: function (url, body) {
             return request('POST', url, body || {});
+        },
+        put: function (url, body) {
+            return request('PUT', url, body || {});
+        },
+        del: function (url) {
+            return request('DELETE', url);
         }
     };
 })();

@@ -57,6 +57,23 @@ final class Response
         return new self($status, ['Content-Type' => 'text/html; charset=utf-8'], $html);
     }
 
+    /**
+     * File download with an explicit filename. CSV bodies get a UTF-8 BOM so
+     * Excel opens Persian text correctly.
+     */
+    public static function download(string $filename, string $content, string $mime = 'text/csv; charset=utf-8'): self
+    {
+        if (str_contains($mime, 'csv')) {
+            $content = "\xEF\xBB\xBF" . $content;
+        }
+
+        return new self(200, [
+            'Content-Type' => $mime,
+            'Content-Disposition' => 'attachment; filename="' . $filename . '"',
+            'Cache-Control' => 'no-store',
+        ], $content);
+    }
+
     public static function redirect(string $location, int $status = 302): self
     {
         return new self($status, ['Location' => $location], '');

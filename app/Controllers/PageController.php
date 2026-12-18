@@ -6,17 +6,15 @@ namespace App\Controllers;
 
 use App\Core\Request;
 use App\Core\Response;
-use App\Core\TenantContext;
 use App\Security\Auth;
-use App\Security\Permissions;
-use App\Repositories\UserRepository;
+use App\Services\AuthService;
 
 /**
- * Serves the application shell pages.
+ * Public pages: landing redirect, login and first-run registration.
  */
 final class PageController
 {
-    public function __construct(private readonly UserRepository $users)
+    public function __construct(private readonly AuthService $auth)
     {
     }
 
@@ -42,29 +40,12 @@ final class PageController
             return Response::redirect('/app');
         }
 
-        return Response::html(
-            \App\Core\View::render('auth/register', ['title' => 'ایجاد کسب‌وکار'], 'layouts/guest')
-        );
-    }
-
-    public function dashboard(Request $request): Response
-    {
-        $user = Auth::user();
-
-        if ($user === null) {
+        if (!$this->auth->registrationOpen()) {
             return Response::redirect('/login');
         }
 
-        $usersCount = Permissions::allows((string) $user['role'], 'user.view')
-            ? $this->users->countByTenant(TenantContext::id())
-            : null;
-
         return Response::html(
-            \App\Core\View::render('app/dashboard', [
-                'title' => 'داشبورد',
-                'user' => $user,
-                'usersCount' => $usersCount,
-            ], 'layouts/base')
+            \App\Core\View::render('auth/register', ['title' => 'ایجاد کسب‌وکار'], 'layouts/guest')
         );
     }
 }

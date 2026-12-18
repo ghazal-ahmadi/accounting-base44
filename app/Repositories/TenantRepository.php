@@ -43,6 +43,11 @@ final class TenantRepository
         return $row;
     }
 
+    public function countAll(): int
+    {
+        return (int) Database::pdo()->query('SELECT COUNT(*) FROM tenants')->fetchColumn();
+    }
+
     private function uniqueSlug(): string
     {
         $statement = Database::pdo()->prepare('SELECT 1 FROM tenants WHERE slug = ? LIMIT 1');
